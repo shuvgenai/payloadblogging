@@ -5,6 +5,7 @@ import { slugField } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { isAdmin, isAdminFieldLevel } from '../../access/isAdmin'
 import { isAdminOrSelf } from '../../access/isAdminOrSelf'
+import { inviteHandler } from './endpoints/invite'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -20,6 +21,13 @@ export const Users: CollectionConfig = {
     useAsTitle: 'name',
   },
   auth: true,
+  endpoints: [
+    {
+      handler: inviteHandler,
+      method: 'post',
+      path: '/invite',
+    },
+  ],
   fields: [
     {
       name: 'name',

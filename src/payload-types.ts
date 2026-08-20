@@ -182,6 +182,8 @@ export interface Post {
     | {
         id?: string | null;
         name?: string | null;
+        slug?: string | null;
+        title?: string | null;
       }[]
     | null;
   /**
@@ -605,6 +607,8 @@ export interface PostsSelect<T extends boolean = true> {
     | {
         id?: T;
         name?: T;
+        slug?: T;
+        title?: T;
       };
   generateSlug?: T;
   slug?: T;

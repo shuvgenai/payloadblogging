@@ -1,8 +1,19 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Payload } from 'payload'
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Post } from '../../../payload-types'
+
+// revalidatePath/revalidateTag require an active Next.js request's static generation
+// store. Local API writes made outside an HTTP request (tests, seed scripts, background
+// jobs) have no such store and would otherwise throw and abort the write.
+const safeRevalidate = (payload: Payload, fn: () => void) => {
+  try {
+    fn()
+  } catch (err) {
+    payload.logger.debug(`Skipping revalidation outside a Next.js request context: ${err}`)
+  }
+}
 
 export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   doc,
@@ -15,8 +26,10 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
 
       payload.logger.info(`Revalidating post at path: ${path}`)
 
-      revalidatePath(path)
-      revalidateTag('posts-sitemap', 'max')
+      safeRevalidate(payload, () => {
+        revalidatePath(path)
+        revalidateTag('posts-sitemap', 'max')
+      })
     }
 
     // If the post was previously published, we need to revalidate the old path
@@ -25,19 +38,23 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
 
       payload.logger.info(`Revalidating old post at path: ${oldPath}`)
 
-      revalidatePath(oldPath)
-      revalidateTag('posts-sitemap', 'max')
+      safeRevalidate(payload, () => {
+        revalidatePath(oldPath)
+        revalidateTag('posts-sitemap', 'max')
+      })
     }
   }
   return doc
 }
 
-export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
+export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { payload, context } }) => {
   if (!context.disableRevalidate) {
     const path = `/${doc?.slug}`
 
-    revalidatePath(path)
-    revalidateTag('posts-sitemap', 'max')
+    safeRevalidate(payload, () => {
+      revalidatePath(path)
+      revalidateTag('posts-sitemap', 'max')
+    })
   }
 
   return doc

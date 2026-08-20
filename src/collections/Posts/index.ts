@@ -225,6 +225,14 @@ export const Posts: CollectionConfig<'posts'> = {
           name: 'name',
           type: 'text',
         },
+        {
+          name: 'slug',
+          type: 'text',
+        },
+        {
+          name: 'title',
+          type: 'text',
+        },
       ],
     },
     slugField(),

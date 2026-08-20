@@ -1,18 +1,18 @@
 import { formatDateTime } from 'src/utilities/formatDateTime'
+import Link from 'next/link'
 import React from 'react'
 
 import type { Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
-import { formatAuthors } from '@/utilities/formatAuthors'
 
 export const PostHero: React.FC<{
   post: Post
 }> = ({ post }) => {
   const { categories, heroImage, populatedAuthors, publishedAt, title } = post
 
-  const hasAuthors =
-    populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
+  const authors = (populatedAuthors || []).filter((author) => author?.name)
+  const hasAuthors = authors.length > 0
 
   return (
     <div className="wrap">
@@ -35,7 +35,27 @@ export const PostHero: React.FC<{
         <h1 className="text-[clamp(30px,4.6vw,54px)] mb-8">{title}</h1>
 
         <div className="flex flex-wrap gap-x-8 gap-y-3 items-center">
-          {hasAuthors && <p className="eyebrow">{formatAuthors(populatedAuthors)}</p>}
+          {hasAuthors && (
+            <p className="eyebrow flex flex-wrap gap-x-2">
+              {authors.map((author, index) => {
+                const isLast = index === authors.length - 1
+                const label = author.title ? `${author.name} — ${author.title}` : author.name
+
+                return (
+                  <React.Fragment key={author.id || index}>
+                    {author.slug ? (
+                      <Link className="hover:opacity-70 transition-opacity" href={`/author/${author.slug}`}>
+                        {label}
+                      </Link>
+                    ) : (
+                      <span>{label}</span>
+                    )}
+                    {!isLast && <span>,</span>}
+                  </React.Fragment>
+                )
+              })}
+            </p>
+          )}
           {publishedAt && (
             <time className="eyebrow" dateTime={publishedAt}>
               {formatDateTime(publishedAt)}
