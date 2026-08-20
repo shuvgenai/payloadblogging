@@ -1,10 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Read environment variables from file.
+ * Read environment variables from file. This project only ships `.env.local`
+ * (Next.js convention), not a plain `.env`, so `dotenv/config`'s default path
+ * finds nothing — point it at `.env.local` explicitly.
  * https://github.com/motdotla/dotenv
  */
-import 'dotenv/config'
+import { config as loadEnv } from 'dotenv'
+
+loadEnv({ path: '.env.local' })
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -19,6 +23,10 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
+  /* Default per-test/hook timeout. Payload's Postgres schema-pull on init is
+     slow on this environment's disk, so the stock 30s default trips
+     `beforeAll` hooks that seed a user before the test even starts. */
+  timeout: 120 * 1000,
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
@@ -37,6 +45,6 @@ export default defineConfig({
     command: 'pnpm dev',
     reuseExistingServer: true,
     timeout: 180 * 1000,
-    url: 'http://localhost:3000',
+    url: 'http://localhost:3000/blog',
   },
 })
