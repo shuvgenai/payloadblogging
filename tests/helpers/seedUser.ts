@@ -2,8 +2,11 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 export const testUser = {
+  name: 'Test User',
   email: 'dev@payloadcms.com',
   password: 'test',
+  role: 'author' as const,
+  slug: 'test-user',
 }
 
 /**
@@ -26,6 +29,7 @@ export async function seedTestUser(): Promise<void> {
   await payload.create({
     collection: 'users',
     data: testUser,
+    draft: false,
   })
 }
 

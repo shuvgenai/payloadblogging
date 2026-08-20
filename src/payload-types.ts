@@ -342,7 +342,23 @@ export interface Category {
  */
 export interface User {
   id: number;
-  name?: string | null;
+  name: string;
+  role: 'admin' | 'author';
+  /**
+   * e.g. "Founder, OrbitumAI" — shown on the author page.
+   */
+  title?: string | null;
+  bio?: string | null;
+  /**
+   * Full LinkedIn profile URL.
+   */
+  linkedin?: string | null;
+  avatar?: (number | null) | Media;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -716,6 +732,13 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
+  title?: T;
+  bio?: T;
+  linkedin?: T;
+  avatar?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

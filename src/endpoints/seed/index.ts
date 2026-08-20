@@ -74,7 +74,10 @@ export const seed = async ({
       name: ADMIN_NAME,
       email: ADMIN_EMAIL,
       password: ADMIN_PASSWORD,
+      role: 'admin',
+      slug: ADMIN_NAME.toLowerCase().replace(/\s+/g, '-'),
     },
+    draft: false,
   })
 
   payload.logger.info(`— Seeding media...`)
