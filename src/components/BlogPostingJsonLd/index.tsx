@@ -18,7 +18,7 @@ export const BlogPostingJsonLd: React.FC<{ post: Post }> = ({ post }) => {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.meta?.description || undefined,
-    image: image || undefined,
+    image,
     url,
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt,
@@ -32,11 +32,16 @@ export const BlogPostingJsonLd: React.FC<{ post: Post }> = ({ post }) => {
     },
   }
 
+  // Escape characters that could prematurely close the <script> tag or be
+  // interpreted as HTML (e.g. a post title containing "</script>"). These are
+  // all legal JSON string escapes, so the result remains valid JSON.
+  const safeJson = JSON.stringify(jsonLd)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+
   return (
     // eslint-disable-next-line react/no-danger
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson }} />
   )
 }

@@ -111,4 +111,52 @@ describe('BlogPosting JSON-LD', () => {
     expect(jsonLd.headline).toBe('SEO Test JSON-LD Post')
     expect(jsonLd.datePublished).toBeTruthy()
   })
+
+  it('escapes </script> in post fields so the JSON-LD script tag cannot be broken out of', async () => {
+    const XSS_SLUG = 'seo-test-jsonld-xss-post'
+    const XSS_TITLE = 'Breakout Title </script><script>alert(1)</script>'
+
+    await payload.delete({ collection: 'posts', where: { slug: { equals: XSS_SLUG } } })
+
+    const xssPost = await payload.create({
+      collection: 'posts',
+      data: {
+        title: XSS_TITLE,
+        slug: XSS_SLUG,
+        _status: 'published',
+        publishedAt: new Date().toISOString(),
+        content: {
+          root: {
+            type: 'root',
+            children: [
+              { type: 'paragraph', children: [{ type: 'text', text: 'body', version: 1 }], version: 1 },
+            ],
+            direction: null,
+            format: '' as const,
+            indent: 0,
+            version: 1,
+          },
+        },
+      },
+    })
+
+    try {
+      const res = await fetch(`${serverURL}/${XSS_SLUG}`)
+      const html = await res.text()
+
+      const openTags = html.match(/<script type="application\/ld\+json">/g)
+      expect(openTags).not.toBeNull()
+      expect(openTags!.length).toBe(1)
+
+      const match = html.match(
+        /<script type="application\/ld\+json">(.*?)<\/script>/s,
+      )
+      expect(match).not.toBeNull()
+
+      const jsonLd = JSON.parse(match![1])
+      expect(jsonLd.headline).toBe(XSS_TITLE)
+    } finally {
+      await payload.delete({ collection: 'posts', id: xssPost.id })
+    }
+  })
 })
