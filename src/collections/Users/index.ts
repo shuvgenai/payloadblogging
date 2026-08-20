@@ -6,6 +6,7 @@ import { authenticated } from '../../access/authenticated'
 import { isAdmin, isAdminFieldLevel } from '../../access/isAdmin'
 import { isAdminOrSelf } from '../../access/isAdminOrSelf'
 import { inviteHandler } from './endpoints/invite'
+import { revalidateAuthor, revalidateAuthorDelete } from './hooks/revalidateAuthor'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -82,5 +83,9 @@ export const Users: CollectionConfig = {
     },
     slugField({ useAsSlug: 'name' }),
   ],
+  hooks: {
+    afterChange: [revalidateAuthor],
+    afterDelete: [revalidateAuthorDelete],
+  },
   timestamps: true,
 }
