@@ -9,12 +9,14 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { adminOrOwnedOrPublished } from '../../access/adminOrOwnedOrPublished'
 import { authenticated } from '../../access/authenticated'
-import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { isAdminOrAuthor } from '../../access/isAdminOrAuthor'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { enforceAuthorOwnership } from './hooks/enforceAuthorOwnership'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
@@ -31,9 +33,9 @@ export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
   access: {
     create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    delete: isAdminOrAuthor,
+    read: adminOrOwnedOrPublished,
+    update: isAdminOrAuthor,
   },
   // This config controls what's populated by default when a post is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
@@ -48,6 +50,17 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   },
   admin: {
+    baseFilter: ({ req: { user } }) => {
+      if (user?.role === 'admin') return null
+      if (user) {
+        return {
+          authors: {
+            in: [user.id],
+          },
+        }
+      }
+      return null
+    },
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
       url: ({ data, req }) =>
@@ -217,6 +230,7 @@ export const Posts: CollectionConfig<'posts'> = {
     slugField(),
   ],
   hooks: {
+    beforeChange: [enforceAuthorOwnership],
     afterChange: [revalidatePost],
     afterRead: [populateAuthors],
     afterDelete: [revalidateDelete],
