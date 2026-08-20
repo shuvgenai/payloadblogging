@@ -14,16 +14,26 @@ export const Logo = (props: Props) => {
   const priority = priorityFromProps || 'low'
 
   return (
-    /* eslint-disable @next/next/no-img-element */
-    <img
-      alt="Payload Logo"
-      width={193}
-      height={34}
-      loading={loading}
-      fetchPriority={priority}
-      decoding="async"
-      className={clsx('max-w-[9.375rem] w-full h-[34px]', className)}
-      src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-logo-light.svg"
-    />
+    <span
+      className={clsx(
+        'inline-flex items-center gap-2 font-display font-black text-[17px] tracking-[-0.01em]',
+        className,
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        alt="OrbitumAI"
+        width={24}
+        height={24}
+        loading={loading}
+        fetchPriority={priority}
+        decoding="async"
+        className="rounded-[6px]"
+        src="/blog/logo.png"
+      />
+      <span>
+        Orbitum<span className="text-[var(--gray)]">Ai</span>
+      </span>
+    </span>
   )
 }

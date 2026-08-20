@@ -7,6 +7,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import PageClient from './page.client'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
@@ -24,19 +25,21 @@ export default async function Page() {
       slug: true,
       categories: true,
       meta: true,
+      heroImage: true,
+      publishedAt: true,
+      populatedAuthors: true,
     },
   })
 
   return (
-    <div className="pt-24 pb-24">
+    <div className="pt-32 pb-24">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
-        </div>
+      <div className="wrap mb-14">
+        <p className="eyebrow mb-3">OrbitumAI Blog</p>
+        <h1 className="text-[clamp(32px,4.4vw,52px)]">Notes on shipping AI systems</h1>
       </div>
 
-      <div className="container mb-8">
+      <div className="wrap mb-8">
         <PageRange
           collection="posts"
           currentPage={posts.page}
@@ -47,7 +50,7 @@ export default async function Page() {
 
       <CollectionArchive posts={posts.docs} />
 
-      <div className="container">
+      <div className="wrap">
         {posts.totalPages > 1 && posts.page && (
           <Pagination page={posts.page} totalPages={posts.totalPages} />
         )}
@@ -58,6 +61,11 @@ export default async function Page() {
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Payload Website Template Posts`,
+    title: 'OrbitumAI Blog',
+    description: 'Notes on shipping AI systems — from the OrbitumAI team.',
+    openGraph: mergeOpenGraph({
+      title: 'OrbitumAI Blog',
+      url: '/',
+    }),
   }
 }

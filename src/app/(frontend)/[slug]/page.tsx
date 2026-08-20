@@ -51,8 +51,13 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
+  const categories = post.categories?.filter(
+    (category): category is Exclude<typeof category, string | number> =>
+      typeof category === 'object' && category !== null,
+  )
+
   return (
-    <article className="pt-16 pb-16">
+    <article className="pt-32 pb-24">
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -63,14 +68,37 @@ export default async function Post({ params: paramsPromise }: Args) {
       <PostHero post={post} />
 
       <div className="flex flex-col items-center gap-4 pt-8">
-        <div className="container">
+        <div className="wrap">
           <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
+
+          {categories && categories.length > 0 && (
+            <div className="max-w-[48rem] mx-auto mt-10 flex flex-wrap gap-2">
+              {categories.map((category, index) => (
+                <span
+                  key={index}
+                  className="eyebrow border border-[var(--line)] rounded-full px-3 py-1.5"
+                >
+                  {category.title || 'Untitled'}
+                </span>
+              ))}
+            </div>
+          )}
+
           {post.relatedPosts && post.relatedPosts.length > 0 && (
             <RelatedPosts
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
+              className="mt-12 max-w-[52rem] mx-auto lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
               docs={post.relatedPosts.filter((post) => typeof post === 'object')}
             />
           )}
+        </div>
+      </div>
+
+      <div className="wrap mt-20">
+        <div className="max-w-[48rem] mx-auto border-t border-[var(--line)] pt-14 text-center">
+          <p className="eyebrow mb-4">Ready to ship something like this?</p>
+          <a href="https://orbitumai.com/book" className="btn-primary">
+            Book a call
+          </a>
         </div>
       </div>
     </article>
