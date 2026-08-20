@@ -5,7 +5,7 @@ import type { Media, Post, Config } from '../payload-types'
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL, getServerOrigin } from './getURL'
 
-const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
+export const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   // Static fallback lives in /public — not basePath-prefixed by Payload, so we add it ourselves.
   let url = getServerSideURL() + '/blog-og-default.webp'
 
@@ -31,6 +31,9 @@ export const generateMeta = async (args: {
     : 'OrbitumAI Blog'
 
   return {
+    alternates: {
+      canonical: Array.isArray(doc?.slug) ? `/${doc.slug.join('/')}` : `/${doc?.slug || ''}`,
+    },
     description: doc?.meta?.description,
     openGraph: mergeOpenGraph({
       description: doc?.meta?.description || '',

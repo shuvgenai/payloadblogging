@@ -92,6 +92,9 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const description = author.bio || `Posts by ${author.name} on the OrbitumAI blog.`
 
   return {
+    alternates: {
+      canonical: `/author/${decodedSlug}`,
+    },
     description,
     openGraph: mergeOpenGraph({
       description,

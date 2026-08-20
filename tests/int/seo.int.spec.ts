@@ -50,3 +50,11 @@ describe('Users afterChange/afterDelete revalidation', () => {
     expect(true).toBe(true)
   })
 })
+
+describe('Canonical URLs', () => {
+  it('homepage has a canonical link tag pointing at the server URL', async () => {
+    const res = await fetch(`${serverURL}/`)
+    const html = await res.text()
+    expect(html).toContain(`<link rel="canonical" href="${serverURL}/"`)
+  })
+})

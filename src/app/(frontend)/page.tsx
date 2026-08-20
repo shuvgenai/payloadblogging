@@ -61,6 +61,9 @@ export default async function Page() {
 
 export function generateMetadata(): Metadata {
   return {
+    alternates: {
+      canonical: '/',
+    },
     title: 'OrbitumAI Blog',
     description: 'Notes on shipping AI systems — from the OrbitumAI team.',
     openGraph: mergeOpenGraph({
