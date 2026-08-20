@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
+import { BlogPostingJsonLd } from '@/components/BlogPostingJsonLd'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -58,6 +59,7 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   return (
     <article className="pt-32 pb-24">
+      <BlogPostingJsonLd post={post} />
       <PageClient />
 
       {/* Allows redirects for valid pages too */}

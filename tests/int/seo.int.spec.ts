@@ -58,3 +58,57 @@ describe('Canonical URLs', () => {
     expect(html).toContain(`<link rel="canonical" href="${serverURL}/"`)
   })
 })
+
+describe('BlogPosting JSON-LD', () => {
+  const SLUG = 'seo-test-jsonld-post'
+  let postId: number
+
+  beforeAll(async () => {
+    const payloadConfig = await config
+    payload = await getPayload({ config: payloadConfig })
+
+    await payload.delete({ collection: 'posts', where: { slug: { equals: SLUG } } })
+
+    const post = await payload.create({
+      collection: 'posts',
+      data: {
+        title: 'SEO Test JSON-LD Post',
+        slug: SLUG,
+        _status: 'published',
+        publishedAt: new Date().toISOString(),
+        content: {
+          root: {
+            type: 'root',
+            children: [
+              { type: 'paragraph', children: [{ type: 'text', text: 'body', version: 1 }], version: 1 },
+            ],
+            direction: null,
+            format: '' as const,
+            indent: 0,
+            version: 1,
+          },
+        },
+      },
+    })
+    postId = post.id
+  })
+
+  afterAll(async () => {
+    await payload.delete({ collection: 'posts', id: postId })
+  })
+
+  it('renders a valid BlogPosting JSON-LD script tag', async () => {
+    const res = await fetch(`${serverURL}/${SLUG}`)
+    const html = await res.text()
+
+    const match = html.match(
+      /<script type="application\/ld\+json">(.*?)<\/script>/s,
+    )
+    expect(match).not.toBeNull()
+
+    const jsonLd = JSON.parse(match![1])
+    expect(jsonLd['@type']).toBe('BlogPosting')
+    expect(jsonLd.headline).toBe('SEO Test JSON-LD Post')
+    expect(jsonLd.datePublished).toBeTruthy()
+  })
+})
