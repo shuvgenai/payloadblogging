@@ -160,3 +160,34 @@ describe('BlogPosting JSON-LD', () => {
     }
   })
 })
+
+describe('authors-sitemap.xml', () => {
+  const EMAIL = 'seo-test-sitemap-author@orbitumai.com'
+  let authorId: number
+
+  beforeAll(async () => {
+    const payloadConfig = await config
+    payload = await getPayload({ config: payloadConfig })
+
+    await payload.delete({ collection: 'users', where: { email: { equals: EMAIL } } })
+
+    const author = await payload.create({
+      collection: 'users',
+      data: { name: 'SEO Sitemap Author', email: EMAIL, password: 'test-pass', role: 'author' },
+    })
+    authorId = author.id
+  })
+
+  afterAll(async () => {
+    await payload.delete({ collection: 'users', id: authorId })
+  })
+
+  it('includes the author page URL', async () => {
+    const res = await fetch(`${serverURL}/authors-sitemap.xml`)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('xml')
+
+    const xml = await res.text()
+    expect(xml).toContain(`${serverURL}/author/seo-sitemap-author`)
+  })
+})
