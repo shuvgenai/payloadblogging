@@ -44,6 +44,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <InitTheme />
         <link href="/blog/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/blog/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link
+          href="/blog/rss.xml"
+          rel="alternate"
+          title="OrbitumAI Blog"
+          type="application/rss+xml"
+        />
       </head>
       <body>
         <Providers>

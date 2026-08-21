@@ -191,3 +191,96 @@ describe('authors-sitemap.xml', () => {
     expect(xml).toContain(`${serverURL}/author/seo-sitemap-author`)
   })
 })
+
+describe('rss.xml', () => {
+  const EMAIL = 'seo-test-rss-author@orbitumai.com'
+  const SLUG = 'seo-test-rss-post'
+  let authorId: number
+  let postId: number
+
+  beforeAll(async () => {
+    const payloadConfig = await config
+    payload = await getPayload({ config: payloadConfig })
+
+    await payload.delete({ collection: 'posts', where: { slug: { equals: SLUG } } })
+    await payload.delete({ collection: 'users', where: { email: { equals: EMAIL } } })
+
+    const author = await payload.create({
+      collection: 'users',
+      data: { name: 'SEO Test RSS Author', email: EMAIL, password: 'test-pass', role: 'author' },
+    })
+    authorId = author.id
+
+    // Create the post via a real HTTP request against the running server (not the
+    // Local API) so the revalidatePost afterChange hook runs inside an actual
+    // Next.js request context — Local API writes made from this test process have
+    // no static generation store, so revalidateTag('posts-sitemap') would be a
+    // silent no-op (see safeRevalidate.ts) and the rss.xml route's unstable_cache
+    // would never see the new post.
+    const loginRes = await fetch(`${serverURL}/api/users/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: EMAIL, password: 'test-pass' }),
+    })
+    const { token } = await loginRes.json()
+
+    const createRes = await fetch(`${serverURL}/api/posts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `JWT ${token}`,
+      },
+      body: JSON.stringify({
+        title: 'SEO Test RSS Post',
+        slug: SLUG,
+        _status: 'published',
+        publishedAt: new Date().toISOString(),
+        content: {
+          root: {
+            type: 'root',
+            children: [
+              { type: 'paragraph', children: [{ type: 'text', text: 'body', version: 1 }], version: 1 },
+            ],
+            direction: null,
+            format: '' as const,
+            indent: 0,
+            version: 1,
+          },
+        },
+      }),
+    })
+    const created = await createRes.json()
+    postId = created.doc.id
+  })
+
+  afterAll(async () => {
+    await payload.delete({ collection: 'posts', id: postId })
+    await payload.delete({ collection: 'users', id: authorId })
+  })
+
+  it('is well-formed RSS with a channel and at least one item', async () => {
+    // The route's unstable_cache is tagged 'posts-sitemap' and invalidated by the
+    // revalidatePost hook fired from the REST create above. In this dev-server
+    // environment that invalidation is not always visible on the very next request
+    // (the cache can serve one stale response before a background refresh catches
+    // up), so poll briefly instead of asserting on a single fetch.
+    let status = 0
+    let contentType: string | null = null
+    let xml = ''
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const res = await fetch(`${serverURL}/rss.xml`)
+      status = res.status
+      contentType = res.headers.get('content-type')
+      xml = await res.text()
+      if (xml.includes('<item>')) break
+      await new Promise((resolve) => setTimeout(resolve, 500))
+    }
+
+    expect(status).toBe(200)
+    expect(contentType).toContain('xml')
+    expect(xml).toContain('<rss')
+    expect(xml).toContain('<channel>')
+    expect(xml).toContain('<item>')
+  })
+})
