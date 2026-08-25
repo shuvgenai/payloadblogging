@@ -5,11 +5,12 @@ import React from 'react'
 import type { Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
+import { PlaceholderImage } from '@/components/PlaceholderImage'
 
 export const PostHero: React.FC<{
   post: Post
 }> = ({ post }) => {
-  const { categories, heroImage, populatedAuthors, publishedAt, title } = post
+  const { categories, heroImage, populatedAuthors, publishedAt, slug, title } = post
 
   const authors = (populatedAuthors || []).filter((author) => author?.name)
   const hasAuthors = authors.length > 0
@@ -64,15 +65,19 @@ export const PostHero: React.FC<{
         </div>
       </div>
 
-      {heroImage && typeof heroImage !== 'string' && (
-        <div className="max-w-[64rem] mx-auto">
+      <div className="max-w-[64rem] mx-auto">
+        {heroImage && typeof heroImage !== 'string' ? (
           <Media
             priority
             resource={heroImage}
             imgClassName="w-full h-auto rounded-xl object-cover"
           />
-        </div>
-      )}
+        ) : (
+          <div className="aspect-video rounded-xl overflow-hidden">
+            <PlaceholderImage seed={slug || title || 'post'} className="w-full h-full" />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

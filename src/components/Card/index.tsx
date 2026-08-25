@@ -7,6 +7,7 @@ import React, { Fragment } from 'react'
 import type { Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
+import { PlaceholderImage } from '@/components/PlaceholderImage'
 import { formatDateTime } from '@/utilities/formatDateTime'
 
 export type CardPostData = Pick<
@@ -37,8 +38,10 @@ export const Card: React.FC<{
   return (
     <article className={cn('bg-white', className)} ref={card.ref}>
       <div className="relative w-full aspect-[16/10] overflow-hidden bg-[var(--paper)]">
-        {image && typeof image !== 'string' && (
+        {image && typeof image !== 'string' ? (
           <Media resource={image} size="33vw" imgClassName="object-cover w-full h-full" />
+        ) : (
+          <PlaceholderImage seed={slug || title || 'post'} className="w-full h-full" />
         )}
       </div>
       <div className="pt-5">
