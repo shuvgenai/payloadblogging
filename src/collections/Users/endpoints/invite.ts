@@ -46,6 +46,15 @@ export const inviteHandler: PayloadHandler = async (req) => {
       password: temporaryPassword,
       role,
     },
+    // The Users collection has no `versions.drafts` config, so `draft` has no runtime effect
+    // here (Payload's create operation only saves a draft when the collection has drafts
+    // enabled). This is required purely to satisfy TypeScript: Payload's generated `Options`
+    // type is a union of `{ data: RequiredDataFromCollectionSlug; draft?: false }` (which
+    // requires the auto-generated `slug` field to be present in `data`) and
+    // `{ data: DraftDataFromCollectionSlug; draft: true }` (which makes `slug` optional). Since
+    // `slug` is populated by a `beforeValidate` hook (see `slugField` in
+    // `src/collections/Users/index.ts`), not passed by callers, only the second branch matches.
+    draft: true,
     overrideAccess: true,
     req,
   })
